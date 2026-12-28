@@ -1,7 +1,7 @@
 {
   "name": "prd-to-evals",
   "displayName": "PRD to evals",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Turns a PRD for an AI feature or agent into a runnable eval suite: criteria traced to the PRD, the questions it leaves open, business-failure tests, checks, a launch bar and a promptfoo config.",
   "author": { "name": "Shashank Thakur", "url": "https://github.com/thakurshashank007" },
   "repository": "https://github.com/thakurshashank007/prd-to-evals",

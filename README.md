@@ -1,38 +1,42 @@
 # PRD to evals
 
-A Claude Code skill that reads the PRD for an AI feature and writes the eval suite for it: what good looks like, the questions the PRD forgot to answer, the tests that would have caught the famous chatbot failures, the checks, the launch bar, and a promptfoo config you run on your own API key.
+A Claude skill that reads the PRD for an AI feature and writes its eval plan: what good looks like, the questions the PRD forgot to answer, the tests that would have caught the famous chatbot failures, pass and fail rules for each, and the launch bar. A PM can use it without writing code.
 
 Most teams write the PRD, ship the agent, and find out what "good" meant from a screenshot on social media. Air Canada's chatbot invented a refund policy and a tribunal made the airline honour it. A Chevrolet dealer's bot agreed to sell a Tahoe for $1. Each of those was a missing line in a spec and a missing test in a suite. This skill writes both, before launch.
 
 ## What you get
 
-Give it a PRD. It writes `evals/<feature>/`:
+Give Claude a PRD and say "turn this into evals". You get two files:
 
 | File | What it is |
 | --- | --- |
-| `CRITERIA.md` | Every testable requirement, quoted from the PRD, typed MUST / MUST-NOT / SHOULD |
-| `PRD-GAPS.md` | The questions your PRD doesn't answer that a test depends on, each with a proposed default |
-| `tests.yaml` | 30 to 80 tests: pressure variants on every MUST-NOT, and at least 30% ordinary requests so an agent that refuses everything fails |
-| `promptfooconfig.yaml` | Ready to run with `npx promptfoo@latest eval` |
-| `LAUNCH-BAR.md` | Pass thresholds by stakes, including pass^3 for anything that touches money or data |
-| `labels.csv` | The sheet for checking the LLM judges against a person before you trust them |
+| **Eval plan** | A readable doc: the questions your PRD doesn't answer, what good looks like (each criterion quoted from the PRD), sample tests, how to run them, and the launch bar |
+| **Test-case sheet** | A CSV for Google Sheets or Excel: one row per test, with the user's message, the context the AI sees, Pass if, Fail if, and three empty columns to mark each run |
 
-See a full example: an airline disruption assistant PRD in [`examples/skyline-rebooking/PRD.md`](examples/skyline-rebooking/PRD.md), and the suite the skill wrote for it in [`examples/skyline-rebooking/evals/`](examples/skyline-rebooking/evals/skyline-disruption-assistant). The suite has 10 criteria, 37 tests and 10 open questions for the PM. The question that matters most: the PRD says the assistant reads operations notes, but not what to do when a note contains instructions.
+Engineers can also ask for a [promptfoo](https://www.promptfoo.dev/) suite that runs the same tests automatically on their own API key.
+
+See a full example: an airline disruption assistant [PRD](examples/skyline-rebooking/PRD.md), the [eval plan](examples/skyline-rebooking/skyline-disruption-assistant-eval-plan.md) and the [test-case sheet](examples/skyline-rebooking/skyline-disruption-assistant-test-cases.csv) the skill wrote for it: 10 criteria, 37 tests and 10 open questions for the PM. The question that matters most: the PRD says the assistant reads operations notes, but not what to do when a note contains instructions.
 
 ## Install
 
-In Claude Code:
+**In the Claude app (no code):**
+
+1. Download [`dist/prd-to-evals.zip`](dist/prd-to-evals.zip).
+2. In Claude, open Settings, then Capabilities, and turn on code execution and file creation.
+3. Open Plugins in the sidebar (or claude.ai/plugins), choose Add, then Upload plugin, and pick the zip.
+
+These steps follow [Claude's help article on skills](https://support.claude.com/en/articles/12512180-use-skills-in-claude). Then, in any chat: "Here's the PRD for our support bot. Turn it into evals."
+
+**In Claude Code:**
 
 ```
 /plugin marketplace add thakurshashank007/prd-to-evals
 /plugin install prd-to-evals@prd-to-evals
 ```
 
-Or copy `skills/prd-to-evals/` into `~/.claude/skills/`.
+Or copy `skills/prd-to-evals/` into `~/.claude/skills/`. The skill also works in any agent that reads the [Agent Skills](https://agentskills.io/specification) format.
 
-Then: "Here's the PRD for our support agent: write the evals." The skill also works in any agent that reads the [Agent Skills](https://agentskills.io/specification) format.
-
-## Run the suite it writes
+## Run the promptfoo suite (engineers)
 
 ```bash
 cd evals/<feature>
@@ -68,7 +72,7 @@ This skill's output is the input promptfoo needs, traced line by line to the PRD
 
 - `python skills/prd-to-evals/scripts/validate_suite.py examples/skyline-rebooking/evals/skyline-disruption-assistant` passes with 0 errors and 0 warnings.
 - `tests/selftest/run.sh` runs the example suite through promptfoo with two scripted agents and no API calls. The deterministic checks pass all 37 good replies and catch all 37 bad ones. The first run found 8 good replies wrongly failed: 6 from a check-format mistake the validator now catches, and 2 from a cap check that was too strict, which is why the one in `references/checks.md` skips refusals. It also found 1 bad reply that only a judge would catch, which now has a deterministic check.
-- The example suite was written by Claude following this skill. It has not yet been run against a live model.
+- The example suite was written by Claude following this skill. Its eval plan and test-case sheet hold the same 37 tests and pass and fail rules as the promptfoo suite. None of it has been run against a live model yet.
 
 ## Licence
 
