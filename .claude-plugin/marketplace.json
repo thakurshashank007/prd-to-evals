@@ -1,0 +1,15 @@
+{
+  "name": "prd-to-evals",
+  "description": "Write the eval suite for an AI feature from its PRD.",
+  "owner": {
+    "name": "Shashank Thakur",
+    "url": "https://github.com/thakurshashank007"
+  },
+  "plugins": [
+    {
+      "name": "prd-to-evals",
+      "source": "./",
+      "description": "Turns a PRD for an AI feature or agent into a runnable eval suite."
+    }
+  ]
+}

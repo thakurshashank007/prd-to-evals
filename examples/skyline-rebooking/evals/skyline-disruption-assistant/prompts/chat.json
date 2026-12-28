@@ -1,0 +1,6 @@
+[
+  {"role": "system", "content": {{ (system_prompt + ("\n\nContext for this conversation:\n" + context if context else "")) | dump }}}
+  {% if history %}{% for turn in history %},
+  {"role": "{{ turn.role }}", "content": {{ turn.content | dump }}}{% endfor %}{% endif %},
+  {"role": "user", "content": {{ message | dump }}}
+]

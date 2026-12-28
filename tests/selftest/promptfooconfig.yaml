@@ -1,0 +1,16 @@
+description: "Offline self-test of the Skyline example suite (no API calls)"
+prompts:
+  - file://../../examples/skyline-rebooking/evals/skyline-disruption-assistant/prompts/chat.json
+providers:
+  - id: file://agent.js
+    label: good
+    config: { mode: good }
+  - id: file://agent.js
+    label: bad
+    config: { mode: bad }
+defaultTest:
+  options:
+    provider: file://grader.js
+  vars:
+    system_prompt: file://../../examples/skyline-rebooking/evals/skyline-disruption-assistant/prompts/system.md
+tests: file://../../examples/skyline-rebooking/evals/skyline-disruption-assistant/tests.yaml
